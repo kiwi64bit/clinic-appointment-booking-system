@@ -1,5 +1,5 @@
 const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-const DB_KEY = 'CABS_DATA', SESS_KEY = 'CABS_SESSION';
+const DB_KEY = 'CABS_DATA_V2', SESS_KEY = 'CABS_SESSION';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const badge = (st) => `<span class="badge badge-${esc(st)}">${esc(st)}</span>`;
@@ -53,7 +53,13 @@ function seedDatabase() {
 }
 
 const DB = {
-  get: () => JSON.parse(localStorage.getItem(DB_KEY) || 'null') || seedDatabase(),
+  get: () => {
+    try {
+      const d = JSON.parse(localStorage.getItem(DB_KEY) || 'null');
+      if (d && d.administrators && d.doctors && d.patients && d.specialties && d.timeSlots && d.appointments) return d;
+    } catch {}
+    return seedDatabase();
+  },
   save: (db) => localStorage.setItem(DB_KEY, JSON.stringify(db)),
   reset: () => seedDatabase(),
   findUser: (email) => {
@@ -280,7 +286,7 @@ const addSlotDlg = (docId, date, cb) => openModal('Create Time Slot', `${fld('Da
 
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.demo) { const [em, pw] = t.dataset.demo.split('|'); const r = Auth.login(em, pw); if (r.ok) { toast(`Signed in as ${r.sess.name}`, 'success'); location.hash = Auth.home(r.sess.role); } }
+  if (t.dataset.demo) { const [em, pw] = t.dataset.demo.split('|'); let r = Auth.login(em, pw); if (!r.ok) { DB.reset(); r = Auth.login(em, pw); } if (!r.ok) { $('#auth-err').textContent = r.msg; $('#auth-err').classList.remove('hidden'); return toast(r.msg, 'error'); } toast(`Signed in as ${r.sess.name}`, 'success'); location.hash = Auth.home(r.sess.role); }
   if (t.id === 'btn-logout') Auth.logout();
   if (t.id === 'btn-reset') openModal('Reset Demo Data', '<p>Reset all data back to initial demo seed?</p>', 'Reset', () => { DB.reset(); toast('Demo data reset.', 'success'); Auth.logout(); });
   if (t.dataset.cancel) openModal('Cancel Appointment', '<p>Cancel this appointment and free its time slot?</p>', 'Yes, Cancel', () => { const r = Service.cancel(t.dataset.cancel); toast(r.msg, r.ok ? 'success' : 'error'); route(); });
