@@ -3,47 +3,276 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Clinic Appointment Booking System (CABS) - Plain HTML/CSS/Vanilla JS Healthcare Scheduling">
-  <title>Clinic Appointment Booking System (CABS)</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <title>cabs — Appointment Booking</title>
+  <link rel="stylesheet" href="css/styles.css?v=7">
 </head>
 <body>
-  <div id="app">
-    <!-- Application Header / Navigation -->
-    <header class="cabs-header">
-      <div id="header-container" class="header-container">
-        <!-- Rendered dynamically by app.js -->
+  <header class="cabs-header">
+    <div class="header-inner">
+      <a href="#home" class="brand"><span class="brand-mark">+</span> cabs clinic </a>
+      <nav class="nav-links">
+        <a href="#home" class="r-pub">Home</a>
+        <a href="#doctors" class="r-pub">Our Doctors</a>
+        <a href="#login" class="r-pub r-guest">Patient &amp; Staff Login</a>
+        <a href="#patient-dashboard" class="r-pat">My Dashboard</a>
+        <a href="#book" class="r-pat">Book a Visit</a>
+        <a href="#my-appointments" class="r-pat">Appointments</a>
+        <a href="#doctor-dashboard" class="r-doc">Doctor Schedule</a>
+        <a href="#admin-dashboard" class="r-adm">Clinic Admin</a>
+      </nav>
+      <div class="user-bar">
+        <span class="user-pill" id="user-pill">Guest</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-logout">Sign Out</button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- Main Viewport for Current Route Page -->
-    <main id="main-viewport" class="main-viewport" role="main" aria-live="polite">
-      <!-- Views injected here by SPA router -->
-    </main>
-
-    <!-- Accessible Global Footer -->
-    <footer style="margin-top: auto; border-top: 1px solid var(--border-light); background: var(--bg-surface); padding: 1.5rem 1rem; text-align: center; font-size: 0.85rem; color: var(--text-muted);">
-      <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
-        <div>
-          <strong>Clinic Appointment Booking System (CABS)</strong> &bull; Pure Vanilla Web Application
+  <main class="main-wrap">
+    <!-- 0. HOME PAGE -->
+    <section id="home" class="view">
+      <div class="home-layout">
+        <div class="home-intro">
+          <h1>Book your clinic visit without waiting on hold.</h1>
+          <p>See our family doctors and specialists in person. Pick a doctor you trust, check open times over the next two weeks, and manage your visits from your phone or computer.</p>
+          <div class="hero-actions">
+            <a href="#login" class="btn btn-primary">Sign In to Book</a>
+            <a href="#doctors" class="btn btn-outline">Meet Our Doctors</a>
+          </div>
         </div>
-        <div>
-          <span>Storage: LocalStorage DB</span> &bull; <span>Crypto: Web Crypto SHA-256</span>
+        <aside class="clinic-info-box">
+          <h2>Clinic Hours &amp; Reception</h2>
+          <ul class="info-list">
+            <li><span>Monday &ndash; Friday</span><strong>8:30 AM &ndash; 5:00 PM</strong></li>
+            <li><span>Saturday</span><strong>9:00 AM &ndash; 1:30 PM</strong></li>
+            <li><span>Sunday</span><strong>Closed</strong></li>
+            <li><span>Departments</span><strong>6 Specialties</strong></li>
+            <li><span>Phone</span><strong>(010)01101201</strong></li>
+          </ul>
+        </aside>
+      </div>
+
+      <h2 style="font-size:1.25rem;margin-bottom:0.9rem">Departments at cabs </h2>
+      <div class="grid-auto">
+        <div class="card"><h3>Family &amp; General Practice</h3><p style="color:var(--muted);font-size:0.9rem;margin-top:0.3rem">Annual physicals, blood pressure checks, lab follow-ups, and everyday care.</p></div>
+        <div class="card"><h3>Cardiology &amp; Heart Health</h3><p style="color:var(--muted);font-size:0.9rem;margin-top:0.3rem">ECG reviews, preventive screenings, and ongoing hypertension management.</p></div>
+        <div class="card"><h3>Pediatrics, Skin &amp; Joints</h3><p style="color:var(--muted);font-size:0.9rem;margin-top:0.3rem">Childhood wellness visits, dermatology checks, and orthopedic consultations.</p></div>
+      </div>
+    </section>
+
+    <!-- 1. LOGIN / REGISTER -->
+    <section id="login" class="view" style="max-width:460px;margin:1rem auto">
+      <div class="card css-tabs">
+        <h1 style="font-size:1.45rem;margin-bottom:0.2rem">Sign In to cabs </h1>
+        <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem">Use your patient account, or register if you're visiting for the first time.</p>
+        <input type="radio" name="auth-tab" id="t-auth-1" checked>
+        <input type="radio" name="auth-tab" id="t-auth-2">
+        <div class="tab-bar">
+          <label for="t-auth-1">Sign In</label>
+          <label for="t-auth-2">New Patient</label>
+        </div>
+        <div id="auth-err" class="inline-err hidden"></div>
+
+        <form id="form-login" class="tab-panel p-1">
+          <div class="form-group"><label for="l-em">Email</label><input id="l-em" type="email" class="form-control" required placeholder="alex@example.com"></div>
+          <div class="form-group"><label for="l-pw">Password</label><input id="l-pw" type="password" class="form-control" required placeholder="••••••••"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Sign In</button>
+        </form>
+
+        <form id="form-reg" class="tab-panel p-2">
+          <div class="form-group"><label for="r-nm">Full Name</label><input id="r-nm" type="text" class="form-control" required placeholder="Jordan Hayes"></div>
+          <div class="form-group"><label for="r-em">Email</label><input id="r-em" type="email" class="form-control" required placeholder="jordan@example.com"></div>
+          <div class="form-row">
+            <div class="form-group"><label for="r-ph">Phone</label><input id="r-ph" type="tel" class="form-control" required placeholder="(555) 019-2834"></div>
+            <div class="form-group"><label for="r-db">Date of Birth</label><input id="r-db" type="date" class="form-control" required></div>
+          </div>
+          <div class="form-group"><label for="r-pw">Password</label><input id="r-pw" type="password" class="form-control" required minlength="6" placeholder="At least 6 characters"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Register Patient</button>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top:1rem;background:var(--primary-light)">
+        <strong style="font-size:0.88rem;color:var(--primary-dark)">Quick Demo Sign-In:</strong>
+        <div class="demo-grid">
+          <button type="button" class="demo-btn" data-demo="patient@cabs.local|patient123"><div style="font-size:0.72rem;font-weight:700;color:var(--primary)">PATIENT</div><div style="font-size:0.82rem;font-weight:600">patient@cabs.local</div><div style="font-size:0.75rem;color:var(--muted)">patient123</div></button>
+          <button type="button" class="demo-btn" data-demo="doctor@cabs.local|doctor123"><div style="font-size:0.72rem;font-weight:700;color:var(--primary)">DOCTOR</div><div style="font-size:0.82rem;font-weight:600">doctor@cabs.local</div><div style="font-size:0.75rem;color:var(--muted)">doctor123</div></button>
+          <button type="button" class="demo-btn" data-demo="admin@cabs.local|admin123"><div style="font-size:0.72rem;font-weight:700;color:var(--primary)">ADMIN</div><div style="font-size:0.82rem;font-weight:600">admin@cabs.local</div><div style="font-size:0.75rem;color:var(--muted)">admin123</div></button>
         </div>
       </div>
-    </footer>
-  </div>
+    </section>
 
-  <!-- Scripts in dependency order (No build step, runs directly by opening index.html) -->
-  <script src="js/models.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/services.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/views/authView.js"></script>
-  <script src="js/views/patientViews.js"></script>
-  <script src="js/views/doctorViews.js"></script>
-  <script src="js/views/adminViews.js"></script>
-  <script src="js/app.js"></script>
+    <!-- 2. PATIENT DASHBOARD -->
+    <section id="patient-dashboard" class="view">
+      <div class="page-head">
+        <div><h1 id="pat-welcome">Welcome back</h1><p>Your upcoming clinic visits and recent care notes</p></div>
+        <a href="#doctors" class="btn btn-primary">+ Book an Appointment</a>
+      </div>
+      <div id="pat-stats" class="grid-stats"></div>
+      <div id="pat-next-visit"></div>
+    </section>
+
+    <!-- 3. DOCTORS LIST -->
+    <section id="doctors" class="view">
+      <div class="page-head"><div><h1>Our Doctors</h1><p>Filter by department or search by name</p></div></div>
+      <div class="filters-bar">
+        <div class="form-group" style="flex:1 1 220px;margin:0"><label for="doc-search">Search</label><input id="doc-search" type="search" class="form-control" placeholder="Doctor name or department..."></div>
+        <div class="form-group" style="flex:0 1 220px;margin:0"><label for="doc-spec-filter">Department</label><select id="doc-spec-filter" class="form-control"></select></div>
+      </div>
+      <div id="doctors-grid" class="grid-auto"></div>
+    </section>
+
+    <!-- 4. DOCTOR PROFILE -->
+    <section id="doctor-profile" class="view">
+      <p style="margin-bottom:1rem"><a href="#doctors">&larr; All Doctors</a></p>
+      <div id="doctor-profile-card" class="card"></div>
+    </section>
+
+    <!-- 5. APPOINTMENT BOOKING (Sign-in mandatory) -->
+    <section id="book" class="view">
+      <div class="page-head"><div><h1>Schedule a Visit</h1><p>Choose a doctor, pick a day, and select an open time</p></div></div>
+      <div class="card" style="max-width:780px">
+        <div class="form-row">
+          <div class="form-group"><label for="book-doc">Doctor</label><select id="book-doc" class="form-control"></select></div>
+          <div class="form-group"><label for="book-date">Date</label><input id="book-date" type="date" class="form-control"></div>
+        </div>
+        <div id="book-slots" class="slot-grid"></div>
+        <div id="book-summary" class="hidden" style="border-top:1px solid var(--border);padding-top:1rem;margin-top:1rem">
+          <div id="book-summary-info" style="background:var(--subtle);padding:0.8rem;border-radius:6px;margin-bottom:1rem"></div>
+          <div class="form-group"><label for="book-notes">Reason for Visit (optional)</label><textarea id="book-notes" class="form-control" rows="2" placeholder="Briefly describe what brings you in..."></textarea></div>
+          <button type="button" id="btn-confirm-book" class="btn btn-primary" style="width:100%">Confirm Booking</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. MY APPOINTMENTS -->
+    <section id="my-appointments" class="view">
+      <div class="page-head"><div><h1>My Appointments</h1><p>Upcoming visits and past clinic history</p></div><a href="#doctors" class="btn btn-primary">+ New Visit</a></div>
+      <div class="css-tabs">
+        <input type="radio" name="apt-tab" id="t-apt-1" checked><input type="radio" name="apt-tab" id="t-apt-2">
+        <div class="tab-bar"><label for="t-apt-1">Upcoming</label><label for="t-apt-2">Past Visits</label></div>
+        <div id="my-apts-upcoming" class="tab-panel p-1"></div>
+        <div id="my-apts-past" class="tab-panel p-2"></div>
+      </div>
+    </section>
+
+    <!-- 7. DOCTOR DASHBOARD -->
+    <section id="doctor-dashboard" class="view">
+      <div class="page-head"><div><h1 id="doc-portal-title">Doctor Schedule</h1><p id="doc-portal-sub"></p></div></div>
+      <div class="css-tabs">
+        <input type="radio" name="doc-tab" id="t-doc-1" checked><input type="radio" name="doc-tab" id="t-doc-2">
+        <div class="tab-bar"><label for="t-doc-1">Today's Patients</label><label for="t-doc-2">My Time Slots</label></div>
+        <div class="tab-panel p-1">
+          <div class="filters-bar"><div class="form-group" style="margin:0"><label for="doc-sched-date">Schedule Date</label><input id="doc-sched-date" type="date" class="form-control"></div></div>
+          <div id="doc-sched-list"></div>
+        </div>
+        <div class="tab-panel p-2">
+          <div class="filters-bar" style="justify-content:space-between">
+            <div class="form-group" style="margin:0"><label for="doc-slot-date">Date</label><input id="doc-slot-date" type="date" class="form-control"></div>
+            <button type="button" class="btn btn-primary btn-sm" id="doc-add-slot-btn">+ Add Slot</button>
+          </div>
+          <div id="doc-slot-grid" class="slot-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ADMIN DASHBOARD -->
+    <section id="admin-dashboard" class="view">
+      <div class="page-head"><div><h1>Clinic Administration</h1><p>Appointments, staff roster, departments, slots, and patient records</p></div></div>
+      <div class="css-tabs">
+        <input type="radio" name="adm-tab" id="t-adm-1" checked><input type="radio" name="adm-tab" id="t-adm-2"><input type="radio" name="adm-tab" id="t-adm-3"><input type="radio" name="adm-tab" id="t-adm-4"><input type="radio" name="adm-tab" id="t-adm-5">
+        <div class="tab-bar"><label for="t-adm-1">Appointments</label><label for="t-adm-2">Doctors</label><label for="t-adm-3">Departments</label><label for="t-adm-4">Time Slots</label><label for="t-adm-5">Patients</label></div>
+        <div class="tab-panel p-1">
+          <div class="filters-bar">
+            <div class="form-group" style="margin:0"><label for="adm-f-date">Date</label><input id="adm-f-date" type="date" class="form-control"></div>
+            <div class="form-group" style="margin:0"><label for="adm-f-doc">Doctor</label><select id="adm-f-doc" class="form-control"></select></div>
+            <div class="form-group" style="margin:0"><label for="adm-f-pat">Patient</label><select id="adm-f-pat" class="form-control"></select></div>
+            <div class="form-group" style="margin:0"><label for="adm-f-st">Status</label><select id="adm-f-st" class="form-control"><option value="all">All</option><option>Booked</option><option>Completed</option><option>Cancelled</option><option>No-Show</option></select></div>
+          </div>
+          <div id="adm-apt-tbl"></div>
+        </div>
+        <div class="tab-panel p-2"><button type="button" class="btn btn-primary btn-sm" style="margin-bottom:1rem" data-edit-doc="">+ Add Doctor</button><div id="adm-doc-tbl"></div></div>
+        <div class="tab-panel p-3"><button type="button" class="btn btn-primary btn-sm" style="margin-bottom:1rem" data-edit-spec="">+ Add Department</button><div id="adm-spec-tbl"></div></div>
+        <div class="tab-panel p-4">
+          <div class="filters-bar">
+            <div class="form-group" style="margin:0"><label for="adm-s-doc">Doctor</label><select id="adm-s-doc" class="form-control"></select></div>
+            <div class="form-group" style="margin:0"><label for="adm-s-date">Date</label><input id="adm-s-date" type="date" class="form-control"></div>
+            <button type="button" class="btn btn-primary btn-sm" id="adm-add-slot-btn">+ Add Slot</button>
+          </div>
+          <div id="adm-slot-grid" class="slot-grid"></div>
+        </div>
+        <div class="tab-panel p-5">
+          <div class="filters-bar"><div class="form-group" style="flex:1;margin:0"><label for="adm-pat-q">Search Patients</label><input id="adm-pat-q" type="search" class="form-control" placeholder="Name, email, or phone..."></div></div>
+          <div id="adm-pat-tbl"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cabs-footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <a href="#home" class="brand"><span class="brand-mark">+</span> cabs Clinic</a>
+        <p class="t-muted t-sm my-sm"></p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#doctors">Our Doctors</a></li>
+          <li><a href="#login">Patient &amp; Staff Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Clinic Hours &amp; Contact</h4>
+        <p class="t-muted t-sm">Mon–Fri: 8:30 AM – 5:00 PM<br>Saturday: 9:00 AM – 1:30 PM<br>Reception: (555) 234-8910</p>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="cabs-modal" class="cabs-modal">
+    <div class="modal-head"><h3 id="modal-title">Modal</h3><button type="button" class="btn btn-secondary btn-sm" onclick="this.closest('dialog').close()">&times;</button></div>
+    <div id="modal-body" class="modal-body"></div>
+    <div class="modal-foot"><button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">Cancel</button><button type="button" class="btn btn-primary" id="modal-confirm">Confirm</button></div>
+  </dialog>
+
+  <div id="toast-box" class="toast-box" aria-live="polite"></div>
+
+  <script type="application/json" id="seed-data">
+  {
+    "specialties": [
+      ["spec_gp", "General Practice", "Preventive care and family medicine."],
+      ["spec_cardio", "Cardiology", "Heart health and ECG diagnostics."],
+      ["spec_derma", "Dermatology", "Skin exams, acne, and allergies."],
+      ["spec_ortho", "Orthopedics", "Joint pain and sports medicine."],
+      ["spec_pedia", "Pediatrics", "Childhood wellness and immunizations."],
+      ["spec_neuro", "Neurology", "Migraines and nerve care."]
+    ],
+    "doctors": [
+      ["doc_sarah", "Dr. Sarah Jenkins", "doctor@cabs.local", "spec_cardio", 14, 120, "Preventive heart care, blood pressure management, and stress ECGs.", "09:00 - 16:30", true, "doctor123"],
+      ["doc_marcus", "Dr. Marcus Vance", "marcus.vance@cabs.local", "spec_cardio", 18, 145, "Cardiology consultant in rhythm management.", "10:00 - 17:00", true, "password123"],
+      ["doc_elena", "Dr. Elena Rostova", "elena.rostova@cabs.local", "spec_gp", 9, 75, "Family physician for routine checkups and lab reviews.", "08:30 - 15:30", true, "password123"],
+      ["doc_david", "Dr. David Kim", "david.kim@cabs.local", "spec_derma", 11, 110, "Skin exams, mole checks, and dermatitis care.", "09:00 - 16:00", true, "password123"],
+      ["doc_priya", "Dr. Priya Patel", "priya.patel@cabs.local", "spec_pedia", 13, 95, "Infant checkups and childhood immunizations.", "09:00 - 17:00", true, "password123"],
+      ["doc_robert", "Dr. Robert Chen", "robert.chen@cabs.local", "spec_ortho", 16, 135, "Joint pain, sprains, and post-injury recovery.", "08:30 - 16:00", true, "password123"],
+      ["doc_hannah", "Dr. Hannah Foster", "hannah.foster@cabs.local", "spec_neuro", 12, 160, "Migraines and neural health consultations.", "10:00 - 16:00", true, "password123"],
+      ["doc_arthur", "Dr. Arthur Bennett", "arthur.bennett@cabs.local", "spec_gp", 24, 90, "On academic leave.", "10:00 - 14:00", false, "password123"],
+      ["doc_clara", "Dr. Clara Mercer", "clara.mercer@cabs.local", "spec_derma", 8, 105, "On sabbatical.", "11:00 - 15:00", false, "password123"]
+    ],
+    "patients": [
+      ["pat_demo", "Alex Taylor", "patient@cabs.local", "patient123"],
+      ["pat_2", "Morgan Hayes", "morgan.hayes@email.com", "password123"],
+      ["pat_3", "Jordan Vance", "jordan.vance@email.com", "password123"]
+    ],
+    "administrators": [
+      ["admin_master", "Clinic Admin", "admin@cabs.local", "admin123"]
+    ],
+    "times": [["09:00","09:30"],["09:30","10:00"],["10:00","10:30"],["10:30","11:00"],["11:00","11:30"],["14:00","14:30"],["15:00","15:30"],["15:30","16:00"]],
+    "past": [
+      ["doc_sarah", "09:00", "09:30", "Booked", "pat_demo", "Completed", "Routine follow-up."],
+      ["doc_sarah", "10:00", "10:30", "Booked", "pat_2", "Completed", "Visit record."],
+      ["doc_elena", "11:00", "11:30", "Available", "pat_3", "Cancelled", "Cancelled by patient."]
+    ]
+  }
+  </script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>
