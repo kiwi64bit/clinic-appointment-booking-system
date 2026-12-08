@@ -1,5 +1,6 @@
 const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-const DB_KEY = 'CABS_DATA_V2', SESS_KEY = 'CABS_SESSION';
+const DB_KEY = 'CABS_DATA_V3', SESS_KEY = 'CABS_SESSION';
+const hashPw = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return 'h_' + (h >>> 0).toString(16).padStart(8, '0'); };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const badge = (st) => `<span class="badge badge-${esc(st)}">${esc(st)}</span>`;
@@ -21,11 +22,11 @@ const mkPat = (d) => ({ ...mkUser('patient', d), fullName: (d.fullName || '').tr
 function seedDatabase() {
   const raw = JSON.parse($('#seed-data').textContent);
   const specialties = raw.specialties.map(([id, name, description]) => ({ id, name, description }));
-  const doctors = raw.doctors.map(([id, name, email, specialtyId, experienceYears, fee, bio, consultationHours, active, passwordHash]) =>
-    mkDoc({ id, name, email, specialtyId, experienceYears, fee, bio, consultationHours, active, passwordHash }));
+  const doctors = raw.doctors.map(([id, name, email, specialtyId, experienceYears, fee, bio, consultationHours, active, pw]) =>
+    mkDoc({ id, name, email, specialtyId, experienceYears, fee, bio, consultationHours, active, passwordHash: hashPw(pw) }));
   const patients = [...raw.patients, ...Array.from({ length: 20 }, (_, i) => [`pat_${i + 4}`, `Patient ${i + 4}`, `patient${i + 4}@test.com`, 'password123'])]
-    .map(([id, fullName, email, passwordHash], i) => mkPat({ id, fullName, email, passwordHash, phone: `+1 555-01${String(i + 1).padStart(2, '0')}`, dateOfBirth: `19${80 + (i % 20)}-0${(i % 9) + 1}-1${i % 9}` }));
-  const administrators = raw.administrators.map(([id, name, email, passwordHash]) => mkUser('admin', { id, name, email, passwordHash }));
+    .map(([id, fullName, email, pw], i) => mkPat({ id, fullName, email, passwordHash: hashPw(pw), phone: `+1 555-01${String(i + 1).padStart(2, '0')}`, dateOfBirth: `19${80 + (i % 20)}-0${(i % 9) + 1}-1${i % 9}` }));
+  const administrators = raw.administrators.map(([id, name, email, pw]) => mkUser('admin', { id, name, email, passwordHash: hashPw(pw) }));
   const timeSlots = [], appointments = [];
 
   [-2, -1].forEach((off, i) => raw.past.forEach(([doctorId, startTime, endTime, sSt, patientId, aSt, notes], j) => {
@@ -91,12 +92,12 @@ const Auth = {
     const e = (email || '').trim().toLowerCase();
     if (!fullName?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) || !phone?.trim() || !dateOfBirth || (password || '').length < 6) return { ok: false, msg: 'Valid name, email, phone, DOB, and 6+ char password required.' };
     if (DB.findUser(e)) return { ok: false, msg: `Email "${e}" is already registered.` };
-    const db = DB.get(); db.patients.push(mkPat({ fullName, email: e, phone, dateOfBirth, passwordHash: password })); DB.save(db);
+    const db = DB.get(); db.patients.push(mkPat({ fullName, email: e, phone, dateOfBirth, passwordHash: hashPw(password) })); DB.save(db);
     return { ok: true, msg: 'Registration saved! Please sign in.' };
   },
   login(email, password) {
     const f = DB.findUser(email);
-    if (!f || f.user.passwordHash !== (password || '')) return { ok: false, msg: 'Invalid email or password.' };
+    if (!f || f.user.passwordHash !== hashPw(password || '')) return { ok: false, msg: 'Invalid email or password.' };
     if (f.role === 'doctor' && !f.user.active) return { ok: false, msg: 'Doctor account is inactive.' };
     const sess = { userId: f.user.id, email: f.user.email, role: f.role, name: f.user.name || f.user.fullName };
     sessionStorage.setItem(SESS_KEY, JSON.stringify(sess));
@@ -163,7 +164,7 @@ const Service = {
     const db = DB.get(), e = (data.email || '').trim().toLowerCase(), ex = DB.findUser(e);
     if (!data.name?.trim() || !e || !data.specialtyId || (ex && ex.user.id !== id)) return { ok: false, msg: 'Invalid or duplicate doctor data.' };
     if (id) Object.assign(byId(db.doctors, id), { ...data, email: e, fee: +data.fee, experienceYears: +data.experienceYears });
-    else db.doctors.push(mkDoc({ ...data, email: e, passwordHash: data.password || 'doctor123' }));
+    else db.doctors.push(mkDoc({ ...data, email: e, passwordHash: hashPw(data.password || 'doctor123') }));
     DB.save(db); return { ok: true, msg: 'Doctor saved.' };
   },
   toggleDoctor(id) {
@@ -197,7 +198,7 @@ const ROUTES = {
     $('#doc-search').oninput = draw; sel.onchange = draw; draw();
   }},
   '#doctor-profile': { pub: true, el: '#doctor-profile', render: ({ id }) => {
-    const db = DB.get(), d = byId(db.doctors, id) || db.doctors.find(x => x.active);
+    const db = DB.get(), d = id ? byId(db.doctors, id) : db.doctors.find(x => x.active);
     $('#doctor-profile-card').innerHTML = d ? `<h2>${esc(d.name)}</h2><p class="t-spec">${esc(byId(db.specialties, d.specialtyId)?.name || '')} · $${d.fee} visit fee · ${d.experienceYears} yrs</p><p class="my-md t-muted">Hours: ${esc(d.consultationHours)} | Days: ${d.workingDays.join(', ')}</p><p class="mb-lg">${esc(d.bio)}</p>${d.active ? `<a href="#book?doctorId=${d.id}" class="btn btn-primary">See Open Times</a>` : badge('Blocked')}` : `<p>Doctor not found.</p>`;
   }},
   '#patient-dashboard': { role: 'patient', el: '#patient-dashboard', render: () => {
